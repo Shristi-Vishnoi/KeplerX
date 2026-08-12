@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help - Cosmic Explorer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+    body {
+        background: linear-gradient(to right, #000814, #001d3d);
+        color: white;
+        min-height: 100vh;
+        padding: 40px 20px;
+    }
+    .wrapper { max-width: 700px; margin: 0 auto; }
+    h1 { color: #00b4d8; text-align: center; margin-bottom: 30px; }
+    .faq-item {
+        background: rgba(0,0,0,0.5);
+        border: 1px solid rgba(0,180,216,0.3);
+        border-radius: 10px;
+        padding: 18px 22px;
+        margin-bottom: 15px;
+    }
+    .faq-item h3 { color: #00b4d8; margin-bottom: 8px; font-size: 15px; }
+    .faq-item p { font-size: 13px; line-height: 1.6; color: #ddd; }
+    .back-btn {
+        display: block;
+        width: 200px;
+        margin: 30px auto 0 auto;
+        padding: 12px;
+        background: transparent;
+        border: 1px solid #00b4d8;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+    .back-btn:hover { background: #00b4d8; }
+</style>
+</head>
+<body>
+ 
+<div class="wrapper">
+    <h1><i class="fa fa-question-circle"></i> Help & FAQ</h1>
+ 
+    <div class="faq-item">
+        <h3>How do I move around the solar system?</h3>
+        <p>Click and drag anywhere on the 3D view to rotate the camera. Scroll (or two-finger swipe on a trackpad) to zoom in and out, or use the Camera Distance slider in the Controls panel.</p>
+    </div>
+ 
+    <div class="faq-item">
+        <h3>How do I learn more about a planet?</h3>
+        <p>Click directly on any planet or the Sun. A detail panel will open at the bottom of the screen with facts about that body — click the × or press Escape to close it.</p>
+    </div>
+ 
+    <div class="faq-item">
+        <h3>What do the keyboard shortcuts do?</h3>
+        <p>Space toggles Play/Pause, R resets the camera view, O toggles orbit lines, L toggles planet labels, and the Arrow Up/Down keys adjust animation speed.</p>
+    </div>
+ 
+    <div class="faq-item">
+        <h3>What is the NASA Live Data panel?</h3>
+        <p>Click the 🛰️ NASA Live Data button to see today's Astronomy Picture of the Day, tracked near-Earth asteroids, recent solar flares, and active natural events on Earth — all pulled live from NASA's public APIs.</p>
+    </div>
+ 
+    <div class="faq-item">
+        <h3>Where can I change display preferences?</h3>
+        <p>Visit the Settings page from the sidebar to toggle orbit lines, planet labels, and other display options.</p>
+    </div>
+ 
+    <a href="simulation.html" class="back-btn"><i class="fa fa-arrow-left"></i> Back to Home</a>
+</div>
+ 
+</body>
+</html>
+ 

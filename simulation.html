@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KeplerX</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+/* ===== GENERAL ===== */
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(to right, #000814, #001d3d);
+    color: white;
+    overflow-x: hidden;
+}
+
+.hidden {
+    display: none;
+}
+
+/* ===== NAVBAR ===== */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 40px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(10px);
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.auth-buttons button {
+    margin-left: 10px;
+    padding: 8px 15px;
+    background: transparent;
+    border: 1px solid #00b4d8;
+    color: white;
+    cursor: pointer;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+
+.auth-buttons button:hover {
+    background: #00b4d8;
+}
+
+/* ===== LAYOUT ===== */
+.container {
+    display: flex;
+    height: 85vh;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 200px;
+    background: rgba(0,0,0,0.7);
+    padding: 20px;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar li {
+    padding: 12px 0;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.sidebar li:hover {
+    color: #00b4d8;
+}
+
+/* Main */
+main {
+    flex: 1;
+    text-align: center;
+    padding: 50px;
+    position: relative;
+    overflow: hidden;
+    z-index: 0;
+}
+
+main::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+        radial-gradient(circle at 20% 30%, #1b2735, transparent 60%),
+        radial-gradient(circle at 80% 70%, #2c1a4d, transparent 60%),
+        radial-gradient(circle at 50% 50%, #0f2027, #000814 80%);
+    background-size: 200% 200%;
+    animation: nebulaShift 18s ease-in-out infinite alternate;
+}
+
+main::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        radial-gradient(1px 1px at 10% 20%, white, transparent),
+        radial-gradient(1px 1px at 40% 60%, white, transparent),
+        radial-gradient(2px 2px at 70% 30%, white, transparent),
+        radial-gradient(1px 1px at 90% 80%, white, transparent),
+        radial-gradient(1.5px 1.5px at 25% 85%, white, transparent),
+        radial-gradient(1px 1px at 60% 10%, white, transparent);
+    background-repeat: repeat;
+    background-size: 220px 220px;
+    opacity: 0.6;
+    animation: twinkle 4s ease-in-out infinite alternate, starDrift 60s linear infinite;
+}
+
+main h1, main p, main .launch-btn {
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes nebulaShift {
+    0%   { background-position: 0% 0%, 100% 100%, 50% 50%; filter: hue-rotate(0deg); }
+    50%  { background-position: 100% 50%, 0% 50%, 50% 100%; filter: hue-rotate(60deg); }
+    100% { background-position: 50% 100%, 50% 0%, 0% 0%; filter: hue-rotate(180deg); }
+}
+
+@keyframes twinkle {
+    0%   { opacity: 0.3; }
+    100% { opacity: 0.9; }
+}
+
+@keyframes starDrift {
+    from { background-position: 0 0; }
+    to   { background-position: -440px 440px; }
+}
+
+.launch-btn {
+    padding: 12px 25px;
+    background: #00b4d8;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.launch-btn:hover {
+    background: #0077b6;
+}
+
+/* News */
+.news-panel {
+    width: 300px;
+    background: rgba(0,0,0,0.7);
+    padding: 20px;
+    max-height: 85vh;
+    overflow-y: auto;
+}
+
+.news-card {
+    background: rgba(255,255,255,0.05);
+    padding: 10px;
+    margin-bottom: 15px;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.news-card:hover {
+    background: rgba(0,180,216,0.2);
+}
+
+/* ===== SIMULATION SECTION ===== */
+#simulation-section {
+    height: 85vh;
+    text-align: center;
+    padding: 40px;
+}
+
+.simulation-box {
+    margin-top: 30px;
+    height: 400px;
+    border: 2px dashed #00b4d8;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 18px;
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 15px;
+    background: black;
+}
+
+.social-icons i {
+    margin: 0 10px;
+    font-size: 20px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.social-icons i:hover {
+    color: #00b4d8;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<header>
+    <div class="logo">🌌 KeplerX</div>
+    <div class="auth-buttons">
+            
+   <button onclick="window.location.href='login.html'">Login</button>
+    <button onclick="window.location.href='signup.html'">Signup</button>
+        
+    </div>
+</header>
+
+<!-- ===== HOME SECTION ===== -->
+<section id="home-section">
+<div class="container">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <ul>
+           <li onclick="window.location.href='profile.html'"><i class="fa fa-user"></i> Profile</li>
+            <li onclick="window.location.href='quiz.html'"><i class="fa fa-brain"></i> Space Quiz</li>
+            <li onclick="window.location.href='favorites.html'"><i class="fa fa-star"></i> Favorites</li>
+           <li onclick="window.location.href='settings.html'"><i class="fa fa-cog"></i> Settings</li>
+           <li onclick="window.location.href='help.html'"><i class="fa fa-question-circle"></i> Help</li>
+           
+        </ul>
+    </aside>
+
+    <!-- Main -->
+    <main>
+        <h1>Explore the Universe</h1>
+        <p>Interactive 3D Solar System Simulation & Space Education Platform</p>
+        <button class="launch-btn" onclick="window.location.href='index.html'">Launch Simulation 🚀</button>
+    </main>
+
+   <!-- News -->
+<aside class="news-panel">
+    <h3>📰 Space News</h3>
+    <div id="newsLoading" style="font-size:12px; color:#aaa; padding:10px 0;">Loading latest news...</div>
+    <div id="newsError" style="display:none; color:#ff6b6b; font-size:12px;"></div>
+    <div id="newsList"></div>
+</aside>
+
+</div>
+</section>
+
+<!-- ===== SIMULATION SECTION ===== -->
+<section id="simulation-section" class="hidden">
+    <h1>🌍 Solar System Simulation</h1>
+    <button class="launch-btn" onclick="goHome()">⬅ Back to Home</button>
+
+    <div class="simulation-box">
+        Your Three.js Solar System Canvas Will Go Here 🚀
+    </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<!--<footer>
+    <div class="social-icons">
+        <i class="fab fa-github"></i>
+        <i class="fab fa-linkedin"></i>
+        <i class="fab fa-twitter"></i>
+        <i class="fab fa-instagram"></i>
+    </div>
+
+</footer>-->
+
+<script>
+
+/* Load live space news */
+async function loadSpaceNews() {
+    const loadingEl = document.getElementById('newsLoading');
+    const errorEl = document.getElementById('newsError');
+    const listEl = document.getElementById('newsList');
+
+    try {
+        const res = await fetch('https://api.spaceflightnewsapi.net/v4/articles/?limit=15&ordering=-published_at');
+        if (!res.ok) throw new Error(`Request failed (${res.status})`);
+        const data = await res.json();
+        const articles = data.results || [];
+
+        listEl.innerHTML = '';
+        if (articles.length === 0) {
+            listEl.innerHTML = '<p style="font-size:12px; color:#aaa;">No news available right now.</p>';
+        } else {
+            articles.forEach((a) => {
+                const summary = a.summary && a.summary.length > 140
+                    ? a.summary.slice(0, 140) + '…'
+                    : (a.summary || '');
+                const publishedDate = a.published_at
+                    ? new Date(a.published_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+                    : '';
+
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.innerHTML =
+                    '<h4>' + a.title + '</h4>' +
+                    '<p>' + summary + '</p>' +
+                    '<div style="font-size:11px; color:#888; margin-top:6px; display:flex; justify-content:space-between;">' +
+                        '<span>' + (a.news_site || '') + ' • ' + publishedDate + '</span>' +
+                        '<a href="' + a.url + '" target="_blank" rel="noopener" style="color:#00b4d8;">Read more ↗</a>' +
+                    '</div>';
+                listEl.appendChild(card);
+            });
+        }
+
+        loadingEl.style.display = 'none';
+    } catch (err) {
+        loadingEl.style.display = 'none';
+        errorEl.style.display = 'block';
+        errorEl.textContent = 'Could not load news (' + err.message + ')';
+    }
+}
+
+loadSpaceNews();
+
+/* Show Simulation */
+function showSimulation() {
+    document.getElementById("home-section").classList.add("hidden");
+    document.getElementById("simulation-section").classList.remove("hidden");
+}
+
+/* Go Back Home */
+function goHome() {
+    document.getElementById("simulation-section").classList.add("hidden");
+    document.getElementById("home-section").classList.remove("hidden");
+}
+
+</script>
+
+</body>
+</html>

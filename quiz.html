@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Space Quiz - KeplerX</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+    body {
+        background: linear-gradient(to right, #000814, #001d3d);
+        color: white;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+    .card {
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0,180,216,0.4);
+        border-radius: 15px;
+        padding: 40px;
+        width: 100%;
+        max-width: 520px;
+    }
+    h2 {
+        color: #00b4d8;
+        text-align: center;
+        margin-bottom: 6px;
+    }
+    .subtitle {
+        text-align: center;
+        color: #888;
+        font-size: 13px;
+        margin-bottom: 25px;
+    }
+
+    /* Progress bar */
+    .progress-track {
+        width: 100%;
+        height: 6px;
+        background: rgba(255,255,255,0.08);
+        border-radius: 10px;
+        margin-bottom: 30px;
+        overflow: hidden;
+    }
+    .progress-fill {
+        height: 100%;
+        background: #00b4d8;
+        width: 0%;
+        transition: width 0.4s ease;
+    }
+
+    .question-count {
+        font-size: 12px;
+        color: #888;
+        text-align: right;
+        margin-bottom: 8px;
+    }
+
+    #questionText {
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.5;
+        margin-bottom: 24px;
+        min-height: 54px;
+    }
+
+    .option-btn {
+        display: block;
+        width: 100%;
+        text-align: left;
+        padding: 14px 18px;
+        margin-bottom: 12px;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 10px;
+        color: white;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+        background: rgba(0,180,216,0.15);
+        border-color: #00b4d8;
+    }
+
+    .option-btn.correct {
+        background: rgba(74, 222, 128, 0.2);
+        border-color: #4ade80;
+        color: #4ade80;
+    }
+
+    .option-btn.incorrect {
+        background: rgba(255, 107, 107, 0.2);
+        border-color: #ff6b6b;
+        color: #ff6b6b;
+    }
+
+    .option-btn:disabled {
+        cursor: default;
+    }
+
+    .next-btn {
+        display: none;
+        width: 100%;
+        padding: 13px;
+        margin-top: 10px;
+        background: #00b4d8;
+        border: none;
+        border-radius: 10px;
+        color: #001018;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .next-btn:hover { background: #0096b8; }
+
+    /* Results screen */
+    #resultsScreen { display: none; text-align: center; }
+
+    .score-circle {
+        width: 130px;
+        height: 130px;
+        border-radius: 50%;
+        border: 4px solid #00b4d8;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 10px auto 20px auto;
+    }
+    .score-circle .score-num { font-size: 32px; font-weight: 800; color: #00b4d8; }
+    .score-circle .score-total { font-size: 12px; color: #888; }
+
+    #resultsMessage { font-size: 15px; color: #ccc; margin-bottom: 10px; }
+    #bestScoreText { font-size: 12px; color: #888; margin-bottom: 25px; }
+
+    .btn-row { display: flex; gap: 12px; }
+    .btn-row button {
+        flex: 1;
+        padding: 13px;
+        border-radius: 10px;
+        border: 1px solid #00b4d8;
+        background: transparent;
+        color: white;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+    .btn-row button:hover { background: #00b4d8; color: #001018; }
+    .btn-row .primary { background: #00b4d8; color: #001018; }
+    .btn-row .primary:hover { background: #0096b8; }
+
+    .back-link {
+        display: block;
+        text-align: center;
+        margin-top: 20px;
+        font-size: 12px;
+        color: #888;
+        text-decoration: none;
+    }
+    .back-link:hover { color: #00b4d8; }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen">
+        <h2><i class="fa-solid fa-brain"></i> Space Quiz</h2>
+        <p class="subtitle">Test your knowledge of the solar system</p>
+
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="question-count" id="questionCount">Question 1 of 10</div>
+
+        <div id="questionText"></div>
+        <div id="optionsContainer"></div>
+
+        <button class="next-btn" id="nextBtn">Next Question →</button>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="resultsScreen">
+        <h2><i class="fa-solid fa-trophy"></i> Quiz Complete!</h2>
+        <div class="score-circle">
+            <div class="score-num" id="finalScore">0</div>
+            <div class="score-total">out of 10</div>
+        </div>
+        <div id="resultsMessage"></div>
+        <div id="bestScoreText"></div>
+        <div class="btn-row">
+            <button class="primary" onclick="restartQuiz()"><i class="fa-solid fa-rotate-right"></i> Try Again</button>
+            <button onclick="window.location.href='simulation.html'"><i class="fa-solid fa-house"></i> Home</button>
+        </div>
+    </div>
+
+    <a href="simulation.html" class="back-link" id="quizBackLink">← Back to Home</a>
+</div>
+
+<script>
+    // Question bank — mix of facts already used in the simulator plus general astronomy trivia
+    const allQuestions = [
+        {
+            q: "Which planet is closest to the Sun?",
+            options: ["Venus", "Mercury", "Earth", "Mars"],
+            answer: 1
+        },
+        {
+            q: "How long is Mercury's orbital period around the Sun?",
+            options: ["88 days", "225 days", "365 days", "687 days"],
+            answer: 0
+        },
+        {
+            q: "Which planet is the hottest in the solar system, despite not being closest to the Sun?",
+            options: ["Mercury", "Mars", "Venus", "Jupiter"],
+            answer: 2
+        },
+        {
+            q: "How many moons does Earth have?",
+            options: ["0", "1", "2", "4"],
+            answer: 1
+        },
+        {
+            q: "What gives Mars its distinctive red color?",
+            options: ["Sulfur deposits", "Iron oxide (rust)", "Volcanic ash", "Copper compounds"],
+            answer: 1
+        },
+        {
+            q: "Which is the largest planet in the solar system?",
+            options: ["Saturn", "Neptune", "Jupiter", "Uranus"],
+            answer: 2
+        },
+        {
+            q: "Saturn's rings are made primarily of what?",
+            options: ["Solid rock", "Ice and rock particles", "Gas clouds", "Metal fragments"],
+            answer: 1
+        },
+        {
+            q: "Which planet rotates on its side, with an axis tilted almost 98°?",
+            options: ["Neptune", "Saturn", "Uranus", "Jupiter"],
+            answer: 2
+        },
+        {
+            q: "What is the windiest planet in the solar system, with speeds up to 2,100 km/h?",
+            options: ["Jupiter", "Saturn", "Uranus", "Neptune"],
+            answer: 3
+        },
+        {
+            q: "What type of star is our Sun classified as?",
+            options: ["Red giant", "White dwarf", "G-type main-sequence star", "Neutron star"],
+            answer: 2
+        },
+        {
+            q: "Roughly how many moons does Jupiter have (as currently confirmed)?",
+            options: ["4", "27", "95+", "146+"],
+            answer: 2
+        },
+        {
+            q: "What NASA program tracks Near-Earth Objects like asteroids?",
+            options: ["APOD", "NeoWs", "EONET", "DONKI"],
+            answer: 1
+        }
+    ];
+
+    let quizQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+
+    function shuffle(array) {
+        const arr = [...array];
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    function startQuiz() {
+        quizQuestions = shuffle(allQuestions).slice(0, 10);
+        currentIndex = 0;
+        score = 0;
+        document.getElementById('quizScreen').style.display = 'block';
+        document.getElementById('resultsScreen').style.display = 'none';
+        document.getElementById('quizBackLink').style.display = 'block';
+        renderQuestion();
+    }
+
+    function renderQuestion() {
+        const q = quizQuestions[currentIndex];
+        document.getElementById('questionCount').textContent = `Question ${currentIndex + 1} of ${quizQuestions.length}`;
+        document.getElementById('progressFill').style.width = ((currentIndex) / quizQuestions.length * 100) + '%';
+        document.getElementById('questionText').textContent = q.q;
+        document.getElementById('nextBtn').style.display = 'none';
+
+        const container = document.getElementById('optionsContainer');
+        container.innerHTML = '';
+
+        q.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.textContent = opt;
+            btn.addEventListener('click', () => selectAnswer(i, btn));
+            container.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(selectedIndex, btnEl) {
+        const q = quizQuestions[currentIndex];
+        const allBtns = document.querySelectorAll('.option-btn');
+        allBtns.forEach((b, i) => {
+            b.disabled = true;
+            if (i === q.answer) b.classList.add('correct');
+            else if (i === selectedIndex) b.classList.add('incorrect');
+        });
+
+        if (selectedIndex === q.answer) score++;
+
+        document.getElementById('nextBtn').style.display = 'block';
+    }
+
+    document.getElementById('nextBtn').addEventListener('click', () => {
+        currentIndex++;
+        if (currentIndex < quizQuestions.length) {
+            renderQuestion();
+        } else {
+            showResults();
+        }
+    });
+
+    function showResults() {
+        document.getElementById('progressFill').style.width = '100%';
+        document.getElementById('quizScreen').style.display = 'none';
+        document.getElementById('resultsScreen').style.display = 'block';
+        document.getElementById('quizBackLink').style.display = 'none';
+        document.getElementById('finalScore').textContent = score;
+
+        let message = '';
+        if (score === quizQuestions.length) message = "Perfect score! You know your solar system. 🚀";
+        else if (score >= quizQuestions.length * 0.7) message = "Great job! You really know your planets. 🌍";
+        else if (score >= quizQuestions.length * 0.4) message = "Not bad — a few more rounds and you'll be a pro. 🪐";
+        else message = "Keep exploring KeplerX and try again! 🌌";
+        document.getElementById('resultsMessage').textContent = message;
+
+        // Track best score locally
+        const bestScore = parseInt(localStorage.getItem('quiz_bestScore') || '0', 10);
+        if (score > bestScore) {
+            localStorage.setItem('quiz_bestScore', score);
+            document.getElementById('bestScoreText').textContent = '🏆 New personal best!';
+        } else {
+            document.getElementById('bestScoreText').textContent = `Personal best: ${bestScore} / ${quizQuestions.length}`;
+        }
+
+        // Track attempts (useful later for an Achievements feature)
+        const attempts = parseInt(localStorage.getItem('quiz_attempts') || '0', 10);
+        localStorage.setItem('quiz_attempts', attempts + 1);
+    }
+
+    function restartQuiz() {
+        startQuiz();
+    }
+
+    startQuiz();
+</script>
+
+</body>
+</html>

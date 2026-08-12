@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Favorites - KeplerX</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+    body {
+        background: linear-gradient(to right, #000814, #001d3d);
+        color: white;
+        min-height: 100vh;
+        padding: 40px 20px;
+    }
+    .wrapper { max-width: 700px; margin: 0 auto; }
+    h1 { color: #00b4d8; text-align: center; margin-bottom: 6px; }
+    .subtitle { text-align:center; color:#888; font-size:13px; margin-bottom:30px; }
+ 
+    .planet-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(0,0,0,0.5);
+        border: 1px solid rgba(0,180,216,0.3);
+        border-radius: 10px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
+        transition: 0.25s ease;
+    }
+ 
+    .planet-card:hover {
+        border-color: #00b4d8;
+        background: rgba(0,180,216,0.08);
+    }
+ 
+    .planet-info { display: flex; align-items: center; gap: 14px; }
+ 
+    .planet-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        flex-shrink: 0;
+    }
+ 
+    .planet-name { font-size: 16px; font-weight: 600; }
+ 
+    .card-actions { display: flex; gap: 8px; }
+ 
+    .card-actions button {
+        padding: 8px 16px;
+        border-radius: 6px;
+        border: 1px solid #00b4d8;
+        background: transparent;
+        color: white;
+        cursor: pointer;
+        font-size: 12px;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+ 
+    .card-actions .view-btn:hover { background: #00b4d8; }
+    .card-actions .remove-btn { border-color: #ff6b6b; color: #ff6b6b; }
+    .card-actions .remove-btn:hover { background: #ff6b6b; color: white; }
+ 
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #888;
+    }
+    .empty-state i { font-size: 40px; margin-bottom: 16px; color: #444; }
+    .empty-state p { font-size: 14px; margin-bottom: 20px; }
+ 
+    .back-btn {
+        display: block;
+        width: 220px;
+        margin: 30px auto 0 auto;
+        padding: 12px;
+        background: transparent;
+        border: 1px solid #00b4d8;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+    .back-btn:hover { background: #00b4d8; }
+</style>
+</head>
+<body>
+ 
+<div class="wrapper">
+    <h1><i class="fa-solid fa-star"></i> Favorite Planets</h1>
+    <p class="subtitle">Planets you've starred in the simulator</p>
+ 
+    <div id="favoritesList"></div>
+ 
+    <a href="simulation.html" class="back-btn"><i class="fa fa-arrow-left"></i> Back to Home</a>
+</div>
+ 
+<script>
+    // Same colors used for each planet in the simulator (index.html planetConfig),
+    // kept here so the dot color matches what you see in the 3D view.
+    const planetColors = {
+        Mercury: '#8C7853',
+        Venus: '#FFC649',
+        Earth: '#6B93D6',
+        Mars: '#C1440E',
+        Jupiter: '#D8CA9D',
+        Saturn: '#FAD5A5',
+        Uranus: '#4FD0E3',
+        Neptune: '#4B70DD',
+        Sun: '#FFD700'
+    };
+ 
+    function getFavorites() {
+        return JSON.parse(localStorage.getItem('fav_planets')) || [];
+    }
+ 
+    function removeFavorite(name) {
+        let favorites = getFavorites().filter(f => f !== name);
+        localStorage.setItem('fav_planets', JSON.stringify(favorites));
+        renderFavorites();
+    }
+ 
+    function renderFavorites() {
+        const favorites = getFavorites();
+        const listEl = document.getElementById('favoritesList');
+        listEl.innerHTML = '';
+ 
+        if (favorites.length === 0) {
+            listEl.innerHTML = `
+                <div class="empty-state">
+                    <i class="fa-regular fa-star"></i>
+                    <p>No favorites yet. Click the ☆ in a planet's detail panel<br>inside the simulator to save it here.</p>
+                    <a href="index.html" class="back-btn" style="margin:0 auto;">Open Simulator</a>
+                </div>
+            `;
+            return;
+        }
+ 
+        favorites.forEach((name) => {
+            const color = planetColors[name] || '#4a90e2';
+            const card = document.createElement('div');
+            card.className = 'planet-card';
+            card.innerHTML = `
+                <div class="planet-info">
+                    <div class="planet-dot" style="background:${color};"></div>
+                    <div class="planet-name">${name}</div>
+                </div>
+                <div class="card-actions">
+                    <button class="view-btn" onclick="window.location.href='index.html#${encodeURIComponent(name)}'">
+                        <i class="fa-solid fa-eye"></i> View
+                    </button>
+                    <button class="remove-btn" onclick="removeFavorite('${name}')">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+    }
+ 
+    renderFavorites();
+</script>
+ 
+</body>
+</html>
+ 

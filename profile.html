@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Profile - KeplerX </title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+    body {
+        background: linear-gradient(to right, #000814, #001d3d);
+        color: white;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+    .card {
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0,180,216,0.4);
+        border-radius: 15px;
+        padding: 40px;
+        width: 100%;
+        max-width: 420px;
+        text-align: center;
+    }
+    .avatar {
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: #00b4d8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 36px;
+        margin: 0 auto 20px auto;
+    }
+    h2 { color: #00b4d8; margin-bottom: 5px; }
+    .field {
+        text-align: left;
+        margin-top: 20px;
+        padding: 12px 15px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 8px;
+    }
+    .field label { display:block; font-size:11px; color:#888; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+    .field span { font-size:14px; }
+    .back-btn {
+        display: inline-block;
+        margin-top: 30px;
+        padding: 10px 25px;
+        background: transparent;
+        border: 1px solid #00b4d8;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+    .back-btn:hover { background: #00b4d8; }
+</style>
+</head>
+<body>
+ 
+<div class="card">
+    <div class="avatar"><i class="fa fa-user"></i></div>
+    <h2 id="displayName">Explorer</h2>
+    <p style="color:#888; font-size:13px;">KeplerX Account</p>
+ 
+    <div class="field">
+        <label>Name</label>
+        <span id="profileName">—</span>
+    </div>
+    <div class="field">
+        <label>Email</label>
+        <span id="profileEmail">—</span>
+    </div>
+    <div class="field">
+        <label>Member Since</label>
+        <span id="profileJoinDate">—</span>
+    </div>
+    <div class="field">
+        <label>Last Login</label>
+        <span id="profileLastLogin">—</span>
+    </div>
+    <div class="field">
+        <label>Account Status</label>
+        <span id="profileStatus" style="color:#4ade80;">● Active</span>
+    </div>
+ 
+    <a href="simulation.html" class="back-btn"><i class="fa fa-arrow-left"></i> Back to Home</a>
+</div>
+ 
+<script>
+    // Pull whatever we have from localStorage (set during signup/login)
+    const currentUser = localStorage.getItem("currentUser");
+    let email = "Not available";
+    let joinDate = "Not available";
+ 
+    if (currentUser) {
+        document.getElementById("displayName").textContent = currentUser;
+        document.getElementById("profileName").textContent = currentUser;
+ 
+        const users = JSON.parse(localStorage.getItem("users")) || [];
+        const match = users.find(u => u.name === currentUser);
+        if (match) {
+            email = match.email;
+            if (match.joinDate) {
+                joinDate = new Date(match.joinDate).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+            }
+        }
+    } else {
+        document.getElementById("profileName").textContent = "Guest";
+    }
+ 
+    document.getElementById("profileEmail").textContent = email;
+    document.getElementById("profileJoinDate").textContent = joinDate;
+ 
+    const lastLogin = localStorage.getItem("lastLogin");
+    document.getElementById("profileLastLogin").textContent = lastLogin
+        ? new Date(lastLogin).toLocaleString()
+        : "Not available";
+</script>
+ 
+</body>
+</html>
+ 

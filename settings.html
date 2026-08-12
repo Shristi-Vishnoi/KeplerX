@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Settings - Cosmic Explorer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+    body {
+        background: linear-gradient(to right, #000814, #001d3d);
+        color: white;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+    .card {
+        background: rgba(0,0,0,0.6);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(0,180,216,0.4);
+        border-radius: 15px;
+        padding: 40px;
+        width: 100%;
+        max-width: 460px;
+    }
+    h2 { color: #00b4d8; text-align:center; margin-bottom: 25px; }
+    .setting-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .setting-row:last-of-type { border-bottom: none; }
+    .setting-label { font-size: 14px; }
+    .setting-label small { display:block; color:#888; font-size:11px; margin-top:2px; }
+ 
+    /* Simple toggle switch */
+    .switch { position: relative; width: 46px; height: 24px; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider-toggle {
+        position: absolute; cursor: pointer; top:0; left:0; right:0; bottom:0;
+        background-color: #333; border-radius: 24px; transition: 0.3s;
+    }
+    .slider-toggle:before {
+        position: absolute; content: ""; height: 18px; width: 18px;
+        left: 3px; bottom: 3px; background-color: white; border-radius: 50%; transition: 0.3s;
+    }
+    input:checked + .slider-toggle { background-color: #00b4d8; }
+    input:checked + .slider-toggle:before { transform: translateX(22px); }
+ 
+    .back-btn {
+        display: block;
+        width: 100%;
+        margin-top: 30px;
+        padding: 12px;
+        background: transparent;
+        border: 1px solid #00b4d8;
+        color: white;
+        border-radius: 8px;
+        cursor: pointer;
+        text-align: center;
+        text-decoration: none;
+        transition: 0.3s;
+    }
+    .back-btn:hover { background: #00b4d8; }
+</style>
+</head>
+<body>
+ 
+<div class="card">
+    <h2><i class="fa fa-cog"></i> Settings</h2>
+ 
+    <div class="setting-row">
+        <div class="setting-label">Show Orbit Labels<small>Display planet names above orbits</small></div>
+        <label class="switch">
+            <input type="checkbox" id="labelsToggle" checked>
+            <span class="slider-toggle"></span>
+        </label>
+    </div>
+ 
+    <div class="setting-row">
+        <div class="setting-label">Show Orbit Lines<small>Display the orbital path rings</small></div>
+        <label class="switch">
+            <input type="checkbox" id="orbitsToggle" checked>
+            <span class="slider-toggle"></span>
+        </label>
+    </div>
+ 
+    <div class="setting-row">
+        <div class="setting-label">Sound Effects<small>UI and interaction sounds</small></div>
+        <label class="switch">
+            <input type="checkbox" id="soundToggle">
+            <span class="slider-toggle"></span>
+        </label>
+    </div>
+ 
+    <div class="setting-row">
+        <div class="setting-label">Dark Theme<small>Applies on next visit to the simulator</small></div>
+        <label class="switch">
+            <input type="checkbox" id="themeToggleSetting" checked>
+            <span class="slider-toggle"></span>
+        </label>
+    </div>
+ 
+    <div class="setting-row">
+        <div class="setting-label">Use Miles Instead of Km<small>Distance and size units in planet stats</small></div>
+        <label class="switch">
+            <input type="checkbox" id="unitsToggle">
+            <span class="slider-toggle"></span>
+        </label>
+    </div>
+ 
+    <div class="setting-row" style="flex-direction:column; align-items:stretch;">
+        <div class="setting-label" style="margin-bottom:10px;">Default Animation Speed<small>Speed the simulator starts at</small></div>
+        <input type="range" id="defaultSpeedSlider" min="0" max="5" step="0.1" value="1" style="width:100%;">
+        <span id="defaultSpeedValue" style="color:#00b4d8; font-size:12px; margin-top:4px;">1.0x</span>
+    </div>
+ 
+    <div class="setting-row" style="flex-direction:column; align-items:stretch; border-bottom:none;">
+        <div class="setting-label" style="margin-bottom:10px;">Default Camera Distance<small>Zoom level the simulator starts at</small></div>
+        <input type="range" id="defaultZoomSlider" min="15" max="100" step="1" value="35" style="width:100%;">
+        <span id="defaultZoomValue" style="color:#00b4d8; font-size:12px; margin-top:4px;">35</span>
+    </div>
+ 
+    <a href="simulation.html" class="back-btn"><i class="fa fa-arrow-left"></i> Back to Home</a>
+</div>
+ 
+<script>
+    // Persist simple preferences locally; the simulator can read these keys
+    // (localStorage.getItem('pref_showLabels') etc.) to apply them on load.
+    const labelsToggle = document.getElementById('labelsToggle');
+    const orbitsToggle = document.getElementById('orbitsToggle');
+    const soundToggle = document.getElementById('soundToggle');
+    const themeToggleSetting = document.getElementById('themeToggleSetting');
+    const unitsToggle = document.getElementById('unitsToggle');
+    const defaultSpeedSlider = document.getElementById('defaultSpeedSlider');
+    const defaultSpeedValue = document.getElementById('defaultSpeedValue');
+    const defaultZoomSlider = document.getElementById('defaultZoomSlider');
+    const defaultZoomValue = document.getElementById('defaultZoomValue');
+ 
+    labelsToggle.checked = localStorage.getItem('pref_showLabels') !== 'false';
+    orbitsToggle.checked = localStorage.getItem('pref_showOrbits') !== 'false';
+    soundToggle.checked = localStorage.getItem('pref_soundEnabled') === 'true';
+    themeToggleSetting.checked = localStorage.getItem('pref_darkTheme') !== 'false';
+    unitsToggle.checked = localStorage.getItem('pref_useMiles') === 'true';
+    defaultSpeedSlider.value = localStorage.getItem('pref_defaultSpeed') || '1';
+    defaultSpeedValue.textContent = parseFloat(defaultSpeedSlider.value).toFixed(1) + 'x';
+    defaultZoomSlider.value = localStorage.getItem('pref_defaultZoom') || '35';
+    defaultZoomValue.textContent = defaultZoomSlider.value;
+ 
+    labelsToggle.addEventListener('change', () => {
+        localStorage.setItem('pref_showLabels', labelsToggle.checked);
+    });
+    orbitsToggle.addEventListener('change', () => {
+        localStorage.setItem('pref_showOrbits', orbitsToggle.checked);
+    });
+    soundToggle.addEventListener('change', () => {
+        localStorage.setItem('pref_soundEnabled', soundToggle.checked);
+    });
+    themeToggleSetting.addEventListener('change', () => {
+        localStorage.setItem('pref_darkTheme', themeToggleSetting.checked);
+    });
+    unitsToggle.addEventListener('change', () => {
+        localStorage.setItem('pref_useMiles', unitsToggle.checked);
+    });
+    defaultSpeedSlider.addEventListener('input', () => {
+        defaultSpeedValue.textContent = parseFloat(defaultSpeedSlider.value).toFixed(1) + 'x';
+        localStorage.setItem('pref_defaultSpeed', defaultSpeedSlider.value);
+    });
+    defaultZoomSlider.addEventListener('input', () => {
+        defaultZoomValue.textContent = defaultZoomSlider.value;
+        localStorage.setItem('pref_defaultZoom', defaultZoomSlider.value);
+    });
+</script>
+ 
+</body>
+</html>
+ 

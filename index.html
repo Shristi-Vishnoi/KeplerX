@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Solar System</title>
+</head>
+<body bgcolor="#000000" style="margin:0; padding:0; overflow:hidden; font-family:Arial;">
+<button id="themeToggleBtn" style="position:fixed;top:5px;right:320px;z-index:10;padding:10px 16px;font-size:32px;background:transparent;border:none;cursor:pointer;">
+  ☀️
+</button>
+
+<button id="nasaDataBtn" style="position:fixed;bottom:20px;left:150px;z-index:10;padding:10px 20px;background:#4a90e2;color:white;border:none;border-radius:5px;cursor:pointer;">
+  🛰️ NASA Live Data
+</button>
+
+    <!-- Control Panel -->
+    <div style="position:absolute; top:20px; left:20px; background:rgba(0,0,50,0.9); padding:20px; border-radius:10px; color:white; z-index:100; min-width:250px;">
+        <h3 style="margin:0 0 15px 0; color:#4a90e2; text-align:center;">Solar System Controls</h3>
+        
+        <div style="margin-bottom:15px;">
+            <label style="display:block; margin-bottom:5px; font-size:14px;">Animation Speed</label>
+            <input type="range" id="speedSlider" min="0" max="5" step="0.1" value="1" style="width:100%;">
+            <span id="speedValue" style="color:#4a90e2; font-weight:bold;">1.0x</span>
+        </div>
+        
+        <div style="margin-bottom:15px;">
+            <button id="playPause" style="background:#4a90e2; color:white; border:none; padding:8px 16px; border-radius:5px; cursor:pointer; margin:2px;">Pause</button>
+            <button id="resetView" style="background:#4a90e2; color:white; border:none; padding:8px 16px; border-radius:5px; cursor:pointer; margin:2px;">Reset View</button>
+        </div>
+        
+        <div style="margin-bottom:15px;">
+            <button id="toggleOrbits" style="background:#4a90e2; color:white; border:none; padding:8px 16px; border-radius:5px; cursor:pointer; margin:2px;">Hide Orbits</button>
+            <button id="toggleLabels" style="background:#4a90e2; color:white; border:none; padding:8px 16px; border-radius:5px; cursor:pointer; margin:2px;">Hide Labels</button>
+        </div>
+        
+        <div>
+            <label style="display:block; margin-bottom:5px; font-size:14px;">Camera Distance</label>
+            <input type="range" id="zoomSlider" min="15" max="100" step="1" value="35" style="width:100%;">
+        </div>
+    </div>
+    <button onclick="logout()" 
+style="position:fixed; top:20px; right:390px; z-index:10; padding:10px 16px; background:rgba(0,20,50,0.8); color:white; border:1px solid #4a90e2; border-radius:5px; cursor:pointer;">
+Logout
+</button>
+
+    <!-- Info Panel -->
+    <div style="position:absolute; top:20px; right:20px; background:rgba(0,0,50,0.9); padding:20px; border-radius:10px; color:white; z-index:100; max-width:280px;">
+        <h3 style="margin:0 0 15px 0; color:#4a90e2; text-align:center;">Solar System Facts</h3>
+        <div style="margin-bottom:10px; font-size:12px;"><strong style="color:#81c784;">Sun:</strong> Our star, 1.39M km diameter</div>
+        <div style="margin-bottom:10px; font-size:12px;"><strong style="color:#81c784;">Mercury:</strong> Closest to Sun, 88 days orbit</div>
+        <div style="margin-bottom:10px; font-size:12px;"><strong style="color:#81c784;">Venus:</strong> Hottest planet, thick atmosphere</div>
+        <div style="margin-bottom:10px; font-size:12px;"><strong style="color:#81c784;">Earth:</strong> Our home, perfect for life</div>
+        <div style="margin-bottom:10px; font-size:12px;"><strong style="color:#81c784;">Mars:</strong> The Red Planet, iron oxide</div>
+        <div style="margin-bottom:10px; font-size:12px;"><strong style="color:#81c784;">Jupiter:</strong> Largest planet, gas giant</div>
+        <div style="margin-bottom:10px; font-size:12px;"><strong style="color:#81c784;">Saturn:</strong> Beautiful rings, low density</div>
+        <div style="margin-bottom:10px; font-size:12px;"><strong style="color:#81c784;">Uranus:</strong> Tilted axis, methane atmosphere</div>
+        <div style="margin-bottom:10px; font-size:12px;"><strong style="color:#81c784;">Neptune:</strong> Windiest planet, deep blue</div>
+    </div>
+
+    <!-- Planet Detail Modal -->
+    <div id="planetDetail" style="position:absolute; bottom:30px; left:50%; transform:translateX(-50%); background:rgba(0,10,30,0.95); border:2px solid #4a90e2; border-radius:15px; padding:25px; min-width:350px; color:white; z-index:100; display:none; text-align:center;">
+        <button id="closeDetail" style="position:absolute; top:10px; right:15px; background:none; border:none; color:#4a90e2; font-size:20px; cursor:pointer;">×</button>
+            <button id="favoriteBtn" title="Save to Favorites" style="position:absolute; top:10px; left:15px; background:none; border:none; color:#666; font-size:22px; cursor:pointer; transition:color 0.2s ease;">☆</button>
+        <h2 id="planetName" style="margin:0 0 15px 0; color:#4a90e2; font-size:24px;"></h2>
+        <p id="planetDescription" style="margin:10px 0; font-size:16px; line-height:1.4;"></p>
+        <div id="planetStats" style="margin:15px 0; font-size:14px; line-height:1.6;"></div>
+    </div>
+
+    <!-- Instructions -->
+    <div style="position:absolute; bottom:20px; right:20px; background:rgba(0,0,50,0.8); color:white; padding:15px; border-radius:10px; font-size:12px; z-index:100;">
+        <strong>Click on planets to explore!</strong><br>
+        Drag to rotate • Scroll to zoom<br>
+        Space: Play/Pause • R: Reset view
+    </div>
+
+    <!-- NASA Live Data Panel -->
+    <div id="nasaPanel" style="position:absolute; top:50%; right:20px; transform:translateY(-50%); background:rgba(0,10,30,0.97); border:2px solid #4a90e2; border-radius:15px; padding:25px; width:420px; max-width:90vw; max-height:80vh; overflow-y:auto; color:white; z-index:200; display:none;">
+        <button id="closeNasaPanel" style="position:absolute; top:10px; right:15px; background:none; border:none; color:#4a90e2; font-size:20px; cursor:pointer;">×</button>
+        <h2 style="margin:0 0 15px 0; color:#4a90e2; text-align:center;">🛰️ NASA Live Data</h2>
+
+        <!-- APOD Section -->
+        <div id="apodSection" style="margin-bottom:25px;">
+            <h3 style="color:#81c784; margin-bottom:10px; font-size:15px;">📸 Astronomy Picture of the Day</h3>
+            <div id="apodLoading" style="text-align:center; padding:20px; font-size:13px; color:#aaa;">Loading...</div>
+            <div id="apodContent" style="display:none;">
+                <img id="apodImage" style="width:100%; border-radius:8px; margin-bottom:8px; display:none;" />
+                <h4 id="apodTitle" style="margin:5px 0; color:#4a90e2; font-size:14px;"></h4>
+                <p id="apodDate" style="font-size:11px; color:#888; margin:0 0 8px 0;"></p>
+                <p id="apodExplanation" style="font-size:12px; line-height:1.5; max-height:120px; overflow-y:auto;"></p>
+            </div>
+            <div id="apodError" style="display:none; color:#ff6b6b; font-size:12px;"></div>
+        </div>
+
+        <!-- NEO Section -->
+        <div id="neoSection" style="margin-bottom:25px;">
+            <h3 style="color:#81c784; margin-bottom:10px; font-size:15px;">☄️ Near-Earth Objects Today</h3>
+            <div id="neoLoading" style="text-align:center; padding:20px; font-size:13px; color:#aaa;">Loading...</div>
+            <div id="neoList" style="display:none;"></div>
+            <div id="neoError" style="display:none; color:#ff6b6b; font-size:12px;"></div>
+            <div id="neoDetail" style="display:none; margin-top:15px; padding:12px; background:rgba(74,144,226,0.15); border-radius:8px; font-size:12px; line-height:1.7;"></div>
+        </div>
+
+        <!-- DONKI Section -->
+        <div id="donkiSection" style="margin-bottom:25px;">
+            <h3 style="color:#81c784; margin-bottom:10px; font-size:15px;">☀️ Solar Activity (Last 7 Days)</h3>
+            <div id="donkiLoading" style="text-align:center; padding:20px; font-size:13px; color:#aaa;">Loading...</div>
+            <div id="donkiList" style="display:none;"></div>
+            <div id="donkiError" style="display:none; color:#ff6b6b; font-size:12px;"></div>
+            <div id="donkiDetail" style="display:none; margin-top:15px; padding:12px; background:rgba(74,144,226,0.15); border-radius:8px; font-size:12px; line-height:1.7;"></div>
+        </div>
+      <!-- EONET Section -->
+        <div id="eonetSection">
+            <h3 style="color:#81c784; margin-bottom:10px; font-size:15px;">🌍 Active Earth Events</h3>
+            <div id="eonetLoading" style="text-align:center; padding:20px; font-size:13px; color:#aaa;">Loading...</div>
+            <div id="eonetList" style="display:none;"></div>
+            <div id="eonetError" style="display:none; color:#ff6b6b; font-size:12px;"></div>
+            <div id="eonetDetail" style="display:none; margin-top:15px; padding:12px; background:rgba(74,144,226,0.15); border-radius:8px; font-size:12px; line-height:1.7;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // Global variables
+        if(localStorage.getItem("isLoggedIn") !== "true"){
+    window.location.href = "login.html";
+}
+function logout(){
+    localStorage.removeItem("isLoggedIn");
+    window.location.href="simulation.html";
+}
+        let scene, camera, renderer;
+        let sun, planets = [], planetLabels = [];
+        let planetData = [];
+        let animationSpeed = 1;
+        let isAnimating = true;
+        let showOrbits = true;
+        let showLabels = true;
+        let orbitLines = [];
+        let mouseX = 0, mouseY = 0;
+        let cameraDistance = 35;
+        let selectedPlanet = null;
+        let raycaster, mouse;
+        let hoveredPlanet = null;
+        let timeScale = 500000;//simulation speed
+        const clock = new THREE.Clock();
+
+        const earthOrbitPeriod = 365.25 * 24 * 60 * 60; 
+        const earthAngularVelocity = (2 * Math.PI) / earthOrbitPeriod;
+
+        // ===== NASA API Configuration =====
+        // DEMO_KEY works out of the box but is limited to 30 requests/hour.
+        // Get your own free key in 30 seconds at https://api.nasa.gov and paste it below.
+        const NASA_API_KEY = 'DEMO_KEY';
+
+
+        // Planet configuration with detailed information
+        const planetConfig = [
+            { 
+                name: 'Mercury', size: 0.15, distance: 6,color: 0x8C7853,
+                orbitPeriod: 88 * 24 * 60 * 60,      // 88 days → seconds
+                 rotationPeriod: 58.6 * 24 * 60 * 60, // 58.6 days → seconds
+                description: 'The smallest planet and closest to the Sun',
+                stats: 'Orbital Period: 88 days • Temperature: -173°C to 427°C • Moons: 0',
+                realSize: '4,879 km diameter'
+            },
+            { 
+                name: 'Venus', size: 0.25, distance: 8, color: 0xFFC649,
+                orbitPeriod: 225 * 24 * 60 * 60,      // 225 days → seconds
+                rotationPeriod: 243 * 24 * 60 * 60, // 243 days → seconds
+                description: 'The hottest planet with a thick, toxic atmosphere',
+                stats: 'Orbital Period: 225 days • Temperature: 462°C • Moons: 0',
+                realSize: '12,104 km diameter'
+            },
+            { 
+                name: 'Earth', size: 0.26, distance: 10, color: 0x6B93D6,
+                orbitPeriod: 365.25 * 24 * 60 * 60,      // 365.25 days → seconds
+                rotationPeriod: 1 * 24 * 60 * 60, // 1 day → seconds
+                description: 'Our home planet, the only known world with life',
+                stats: 'Orbital Period: 365 days • Temperature: -89°C to 58°C • Moons: 1',
+                realSize: '12,756 km diameter'
+            },
+            { 
+                name: 'Mars', size: 0.2, distance: 13, color: 0xC1440E,
+                orbitPeriod: 687 * 24 * 60 * 60,      // 687 days → seconds
+                rotationPeriod: 1.03 * 24 * 60 * 60, // 1.03 days → seconds
+                description: 'The Red Planet, with the largest volcano in the solar system',
+                stats: 'Orbital Period: 687 days • Temperature: -87°C to -5°C • Moons: 2',
+                realSize: '6,792 km diameter'
+            },
+            { 
+                name: 'Jupiter', size: 1.2, distance: 20, color: 0xD8CA9D,
+                orbitPeriod: 4333 * 24 * 60 * 60,      // 4333 days → seconds
+                rotationPeriod: 0.41 * 24 * 60 * 60, // 0.41 days → seconds 
+                description: 'The largest planet, a gas giant with a Great Red Spot',
+                stats: 'Orbital Period: 12 years • Temperature: -108°C • Moons: 95+',
+                realSize: '142,984 km diameter'
+            },
+            { 
+                name: 'Saturn', size: 1.0, distance: 28, color: 0xFAD5A5,
+                orbitPeriod: 10759 * 24 * 60 * 60,      // 10759 days → seconds
+                rotationPeriod: 10.7 * 24 * 60 * 60, // 10.7 days → seconds
+                description: 'Famous for its spectacular ring system',
+                stats: 'Orbital Period: 29 years • Temperature: -139°C • Moons: 146+',
+                realSize: '120,536 km diameter'
+            },
+            { 
+                name: 'Uranus', size: 0.7, distance: 36, color: 0x4FD0E3,
+                orbitPeriod: 30687 * 24 * 60 * 60,      // 30687 days → seconds
+                rotationPeriod: 17.2 * 24 * 60 * 60, // 17.2 days → seconds
+                description: 'An ice giant that rotates on its side',
+                stats: 'Orbital Period: 84 years • Temperature: -197°C • Moons: 27',
+                realSize: '51,118 km diameter'
+            },
+            { 
+                name: 'Neptune', size: 0.68, distance: 44, color: 0x4B70DD,
+                orbitPeriod: 60190 * 24 * 60 * 60,      // 60190 days → seconds
+                rotationPeriod: 16.1 * 24 * 60 * 60, // 16.1 days → seconds
+                description: 'The windiest planet with speeds up to 2,100 km/h',
+                stats: 'Orbital Period: 165 years • Temperature: -201°C • Moons: 16',
+                realSize: '49,528 km diameter'
+            }
+        ];
+
+        init();
+        animate();
+
+        function init() {
+            // Create scene
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x000008);
+
+            // Camera setup
+            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.set(0, 15, cameraDistance);
+            camera.lookAt(0, 0, 0);
+
+            // Renderer setup
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            document.body.appendChild(renderer.domElement);
+
+            // Initialize raycaster and mouse for click detection
+            raycaster = new THREE.Raycaster();
+            mouse = new THREE.Vector2();
+
+            // Create enhanced starfield
+            createStarfield();
+
+            // Create sun
+            createSun();
+
+            // Create planets
+            createPlanets();
+
+            // Create orbit lines
+            createOrbitLines();
+
+            // Add lighting
+            addLighting();
+
+            // Create planet labels
+            createPlanetLabels();
+
+            // Setup controls
+            setupControls();
+
+            // Add mouse controls
+            addMouseControls();
+
+            // Add click detection
+            addClickDetection();
+
+            // Wire up NASA Live Data panel (APOD + NeoWs)
+            setupNasaPanel();
+
+            // Handle window resize
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function createStarfield() {
+            const starsGeometry = new THREE.BufferGeometry();
+            const starsMaterial = new THREE.PointsMaterial({ 
+                color: 0xFFFFFF, 
+                size: 1.5,
+                transparent: true,
+                opacity: 0.8
+            });
+
+            const starsVertices = [];
+            const starsColors = [];
+            for (let i = 0; i < 10000; i++) {
+                const x = (Math.random() - 0.5) * 2000;
+                const y = (Math.random() - 0.5) * 2000;
+                const z = (Math.random() - 0.5) * 2000;
+                starsVertices.push(x, y, z);
+
+                const starColor = new THREE.Color();
+                starColor.setHSL(Math.random() * 0.2 + 0.5, 0.3, Math.random() * 0.5 + 0.5);
+                starsColors.push(starColor.r, starColor.g, starColor.b);
+            }
+
+            starsGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starsVertices, 3));
+            starsGeometry.setAttribute('color', new THREE.Float32BufferAttribute(starsColors, 3));
+            
+            starsMaterial.vertexColors = true;
+            const starField = new THREE.Points(starsGeometry, starsMaterial);
+            scene.add(starField);
+        }
+
+        function createSun() {
+            const sunGeometry = new THREE.SphereGeometry(1.5, 64, 64);
+            const sunMaterial = new THREE.MeshBasicMaterial({ 
+                color: 0xFFD700,
+                emissive: 0xFFAA00,
+                emissiveIntensity: 0.6
+            });
+            
+            sun = new THREE.Mesh(sunGeometry, sunMaterial);
+            sun.userData = { 
+                name: 'Sun',
+                description: 'Our star, the center of the solar system',
+                stats: 'Type: G-type main-sequence star • Temperature: 5,778K surface',
+                realSize: '1,392,700 km diameter'
+            };
+            scene.add(sun);
+
+            // Add sun corona effect
+            const coronaGeometry = new THREE.SphereGeometry(2.2, 32, 32);
+            const coronaMaterial = new THREE.MeshBasicMaterial({
+                color: 0xFFAA00,
+                transparent: true,
+                opacity: 0.1,
+                side: THREE.BackSide
+            });
+            const corona = new THREE.Mesh(coronaGeometry, coronaMaterial);
+            scene.add(corona);
+        }
+
+        function createPlanets() {
+            planetConfig.forEach((config, index) => {
+                const planetGeometry = new THREE.SphereGeometry(config.size, 64, 64);
+                const planetMaterial = new THREE.MeshLambertMaterial({ color: config.color });
+
+                if (config.name === 'Earth') {
+                    planetMaterial.shininess = 100;
+                    planetMaterial.specular = new THREE.Color(0x111111);
+                } else if (config.name === 'Venus') {
+                    planetMaterial.emissive = new THREE.Color(0x221100);
+                    planetMaterial.emissiveIntensity = 0.1;
+                }
+                
+                const planet = new THREE.Mesh(planetGeometry, planetMaterial);
+                planet.position.x = config.distance;
+                planet.castShadow = true;
+                planet.receiveShadow = true;
+                
+                planet.userData = {
+                    name: config.name,
+                    description: config.description,
+                    stats: config.stats,
+                    realSize: config.realSize,
+                    isPlanet: true
+                };
+                
+                scene.add(planet);
+                planets.push(planet);
+                
+                planetData.push({
+                    planet: planet,
+                    distance: config.distance,
+                    orbitPeriod: config.orbitPeriod,
+                    rotationPeriod: config.rotationPeriod,
+                    angle: Math.random() * Math.PI * 2,
+                    name: config.name,
+                    size: config.size,
+                    originalColor: config.color,
+                    originalEmissive: planetMaterial.emissive ? planetMaterial.emissive.clone() : new THREE.Color(0x000000),
+                    originalEmissiveIntensity: planetMaterial.emissiveIntensity || 0
+                
+                });
+
+                // Add Saturn's rings
+                if (config.name === 'Saturn') {
+                    const ringGeometry = new THREE.RingGeometry(config.size * 1.3, config.size * 2.2, 64);
+                    const ringMaterial = new THREE.MeshLambertMaterial({ 
+                        color: 0xE8D5A5,
+                        side: THREE.DoubleSide,
+                        transparent: true,
+                        opacity: 0.7
+                    });
+                    const ring = new THREE.Mesh(ringGeometry, ringMaterial);
+                    ring.rotation.x = Math.PI / 2;
+                    planet.add(ring);
+                }
+            });
+        }
+
+        function createOrbitLines() {
+            planetConfig.forEach((config) => {
+                const orbitGeometry = new THREE.BufferGeometry();
+                const orbitPoints = [];
+                
+                for (let i = 0; i <= 256; i++) {
+                    const angle = (i / 256) * Math.PI * 2;
+                    orbitPoints.push(
+                        Math.cos(angle) * config.distance,
+                        0,
+                        Math.sin(angle) * config.distance
+                    );
+                }
+                
+                orbitGeometry.setAttribute('position', new THREE.Float32BufferAttribute(orbitPoints, 3));
+                const orbitMaterial = new THREE.LineBasicMaterial({ 
+                    color: 0x444444,
+                    transparent: true,
+                    opacity: 0.3
+                });
+                const orbitLine = new THREE.LineLoop(orbitGeometry, orbitMaterial);
+                scene.add(orbitLine);
+                orbitLines.push(orbitLine);
+            });
+        }
+
+        function createPlanetLabels() {
+            planetData.forEach((data, index) => {
+                const labelCanvas = document.createElement('canvas');
+                const context = labelCanvas.getContext('2d');
+                labelCanvas.width = 256;
+                labelCanvas.height = 64;
+                
+                context.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                context.fillRect(0, 0, 256, 64);
+                
+                context.strokeStyle = '#4a90e2';
+                context.lineWidth = 2;
+                context.strokeRect(2, 2, 252, 60);
+                
+                context.fillStyle = 'white';
+                context.font = 'Bold 22px Arial';
+                context.textAlign = 'center';
+                context.fillText(data.name, 128, 40);
+                
+                const labelTexture = new THREE.CanvasTexture(labelCanvas);
+                const labelMaterial = new THREE.SpriteMaterial({ 
+                    map: labelTexture,
+                    transparent: true,
+                    opacity: 0.9
+                });
+                const label = new THREE.Sprite(labelMaterial);
+                label.scale.set(5, 1.25, 1);
+                label.position.y = data.size + 1.5;
+                
+                data.planet.add(label);
+                data.label = label;
+                planetLabels.push(label);
+            });
+        }
+
+        function addLighting() {
+            const ambientLight = new THREE.AmbientLight(0x202040, 0.1);
+            scene.add(ambientLight);
+
+            const sunLight = new THREE.PointLight(0xFFFFAA, 3, 200);
+            sunLight.position.set(0, 0, 0);
+            sunLight.castShadow = true;
+            sunLight.shadow.mapSize.width = 2048;
+            sunLight.shadow.mapSize.height = 2048;
+            scene.add(sunLight);
+        }
+
+        function addClickDetection() {
+            function onMouseMove(event) {
+                mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects([sun, ...planets]);
+
+                if (hoveredPlanet && hoveredPlanet !== selectedPlanet) {
+                    resetPlanetHighlight(hoveredPlanet);
+                }
+
+                if (intersects.length > 0) {
+                    const object = intersects[0].object;
+                    if (object.userData.isPlanet || object === sun) {
+                        document.body.style.cursor = 'pointer';
+                        if (object !== selectedPlanet) {
+                            highlightPlanet(object);
+                            hoveredPlanet = object;
+                        }
+                    }
+                } else {
+                    document.body.style.cursor = 'crosshair';
+                    hoveredPlanet = null;
+                }
+            }
+
+            function onMouseClick(event) {
+                mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+                raycaster.setFromCamera(mouse, camera);
+                const intersects = raycaster.intersectObjects([sun, ...planets]);
+
+                if (intersects.length > 0) {
+                    selectPlanet(intersects[0].object);
+                }
+            }
+
+            renderer.domElement.addEventListener('mousemove', onMouseMove);
+            renderer.domElement.addEventListener('click', onMouseClick);
+
+            document.getElementById('closeDetail').addEventListener('click', closePlanetDetail);
+            document.getElementById('favoriteBtn').addEventListener('click', () => {
+    if (selectedPlanet) toggleFavorite(selectedPlanet);
+            });
+        }
+
+        function highlightPlanet(planet) {
+            if (planet === sun) return;
+            
+            const planetInfo = planetData.find(data => data.planet === planet);
+            if (planetInfo && planetInfo.label) {
+                planetInfo.label.material.opacity = 1.0;
+                planetInfo.label.scale.set(6, 1.5, 1);
+            }
+            
+            planet.material.emissive = new THREE.Color(0x222244);
+            planet.material.emissiveIntensity = 0.2;
+        }
+
+        function resetPlanetHighlight(planet) {
+            if (planet === sun) return;
+            
+            const planetInfo = planetData.find(data => data.planet === planet);
+            if (planetInfo && planetInfo.label) {
+                planetInfo.label.material.opacity = showLabels ? 0.9 : 0;
+                planetInfo.label.scale.set(5, 1.25, 1);
+            }
+            
+            if (planetInfo) {
+                planet.material.emissive = planetInfo.originalEmissive.clone();
+                planet.material.emissiveIntensity = planetInfo.originalEmissiveIntensity;
+            }
+        }
+
+        function selectPlanet(planet) {
+            if (selectedPlanet && selectedPlanet !== planet) {
+                resetPlanetHighlight(selectedPlanet);
+            }
+
+            selectedPlanet = planet;
+            highlightPlanet(planet);
+            showPlanetDetail(planet);
+            focusOnPlanet(planet);
+        }
+
+        function showPlanetDetail(planet) {
+            const detailPanel = document.getElementById('planetDetail');
+            const nameElement = document.getElementById('planetName');
+            const descElement = document.getElementById('planetDescription');
+            const statsElement = document.getElementById('planetStats');
+
+            nameElement.textContent = planet.userData.name;
+            descElement.textContent = planet.userData.description;
+            statsElement.innerHTML = '<strong>Size:</strong> ' + planet.userData.realSize + '<br>' + planet.userData.stats;
+            updateFavoriteButton(planet.userData.name);
+            detailPanel.style.display = 'block';
+        }
+       function getFavorites() {
+    return JSON.parse(localStorage.getItem('fav_planets')) || [];
+}
+
+function isFavorite(name) {
+    return getFavorites().includes(name);
+}
+
+function toggleFavorite(planet) {
+    const name = planet.userData.name;
+    let favorites = getFavorites();
+
+    if (favorites.includes(name)) {
+        favorites = favorites.filter(f => f !== name);
+    } else {
+        favorites.push(name);
+    }
+
+    localStorage.setItem('fav_planets', JSON.stringify(favorites));
+    updateFavoriteButton(name);
+}
+
+function updateFavoriteButton(name) {
+    const btn = document.getElementById('favoriteBtn');
+    if (isFavorite(name)) {
+        btn.textContent = '★';
+        btn.style.color = '#FFD700';
+    } else {
+        btn.textContent = '☆';
+        btn.style.color = '#666';
+    }
+}
+        function closePlanetDetail() {
+            document.getElementById('planetDetail').style.display = 'none';
+            
+            if (selectedPlanet) {
+                resetPlanetHighlight(selectedPlanet);
+                selectedPlanet = null;
+            }
+        }
+
+        // ===== NASA API Integration =====
+ 
+        function setupNasaPanel() {
+            document.getElementById('nasaDataBtn').addEventListener('click', openNasaPanel);
+            document.getElementById('closeNasaPanel').addEventListener('click', closeNasaPanel);
+        }
+ 
+        function openNasaPanel() {
+            document.getElementById('nasaPanel').style.display = 'block';
+ 
+            // Reset sections to loading state each time it's opened
+            document.getElementById('apodLoading').style.display = 'block';
+            document.getElementById('apodContent').style.display = 'none';
+            document.getElementById('apodError').style.display = 'none';
+ 
+            document.getElementById('neoLoading').style.display = 'block';
+            document.getElementById('neoList').style.display = 'none';
+            document.getElementById('neoError').style.display = 'none';
+            document.getElementById('neoDetail').style.display = 'none';
+ 
+            document.getElementById('donkiLoading').style.display = 'block';
+            document.getElementById('donkiList').style.display = 'none';
+            document.getElementById('donkiError').style.display = 'none';
+             document.getElementById('donkiDetail').style.display = 'none';
+ 
+            document.getElementById('eonetLoading').style.display = 'block';
+            document.getElementById('eonetList').style.display = 'none';
+            document.getElementById('eonetError').style.display = 'none';
+           document.getElementById('eonetDetail').style.display = 'none';
+ 
+            loadAPOD();
+            loadNeoFeed();
+            loadDonki();
+            loadEonet();
+        }
+ 
+        function closeNasaPanel() {
+            document.getElementById('nasaPanel').style.display = 'none';
+        }
+ 
+        function todayISODate() {
+            return new Date().toISOString().split('T')[0];
+        }
+ 
+        // ---- APOD: Astronomy Picture of the Day ----
+        async function loadAPOD() {
+            const loadingEl = document.getElementById('apodLoading');
+            const contentEl = document.getElementById('apodContent');
+            const errorEl = document.getElementById('apodError');
+ 
+            try {
+                const res = await fetch(`https://api.nasa.gov/planetary/apod?api_key=${NASA_API_KEY}`);
+                if (!res.ok) throw new Error(`Request failed (${res.status})`);
+                const data = await res.json();
+ 
+                const imageEl = document.getElementById('apodImage');
+                if (data.media_type === 'image') {
+                    imageEl.src = data.url;
+                    imageEl.style.display = 'block';
+                } else {
+                    // media_type is "video" on some days — skip the image, keep the text
+                    imageEl.style.display = 'none';
+                }
+ 
+                document.getElementById('apodTitle').textContent = data.title;
+                document.getElementById('apodDate').textContent = data.date;
+                document.getElementById('apodExplanation').textContent = data.explanation;
+ 
+                loadingEl.style.display = 'none';
+                contentEl.style.display = 'block';
+            } catch (err) {
+                loadingEl.style.display = 'none';
+                errorEl.style.display = 'block';
+                errorEl.textContent = 'Could not load today\'s picture (' + err.message + ')';
+            }
+        }
+ 
+        // ---- NeoWs: Near Earth Object feed for today ----
+        async function loadNeoFeed() {
+            const loadingEl = document.getElementById('neoLoading');
+            const listEl = document.getElementById('neoList');
+            const errorEl = document.getElementById('neoError');
+            const today = todayISODate();
+ 
+            try {
+                const res = await fetch(`https://api.nasa.gov/neo/rest/v1/feed?start_date=${today}&end_date=${today}&api_key=${NASA_API_KEY}`);
+                if (!res.ok) throw new Error(`Request failed (${res.status})`);
+                const data = await res.json();
+ 
+                const asteroids = data.near_earth_objects[today] || [];
+                listEl.innerHTML = '';
+ 
+                if (asteroids.length === 0) {
+                    listEl.innerHTML = '<p style="font-size:12px; color:#aaa;">No tracked near-Earth objects for today.</p>';
+                } else {
+                    asteroids.slice(0, 10).forEach((a) => {
+                        const km = a.estimated_diameter.kilometers;
+                        const avgDiameter = ((km.estimated_diameter_min + km.estimated_diameter_max) / 2).toFixed(3);
+                        const approach = a.close_approach_data[0];
+                        const missDistanceKm = approach
+                            ? parseFloat(approach.miss_distance.kilometers).toLocaleString(undefined, { maximumFractionDigits: 0 })
+                            : 'N/A';
+                        const hazardous = a.is_potentially_hazardous_asteroid;
+ 
+                        const item = document.createElement('div');
+                        item.style.cssText = 'padding:10px; margin-bottom:8px; background:rgba(255,255,255,0.06); border-radius:8px; cursor:pointer; border-left:3px solid ' + (hazardous ? '#ff6b6b' : '#4a90e2') + ';';
+                        item.innerHTML =
+                            '<div style="font-weight:bold; font-size:13px;">' + a.name + (hazardous ? ' ⚠️' : '') + '</div>' +
+                            '<div style="font-size:11px; color:#aaa; margin-top:4px;">~' + avgDiameter + ' km diameter • Miss distance: ' + missDistanceKm + ' km</div>';
+                        item.addEventListener('click', () => loadNeoDetail(a.id));
+                        listEl.appendChild(item);
+                    });
+                }
+ 
+                loadingEl.style.display = 'none';
+                listEl.style.display = 'block';
+            } catch (err) {
+                loadingEl.style.display = 'none';
+                errorEl.style.display = 'block';
+                errorEl.textContent = 'Could not load near-Earth object data (' + err.message + ')';
+            }
+        }
+ 
+        // ---- NeoWs: Lookup a specific asteroid by ID ----
+        async function loadNeoDetail(asteroidId) {
+            const detailEl = document.getElementById('neoDetail');
+            detailEl.style.display = 'block';
+            detailEl.innerHTML = 'Loading details...';
+ 
+            try {
+                const res = await fetch(`https://api.nasa.gov/neo/rest/v1/neo/${asteroidId}?api_key=${NASA_API_KEY}`);
+                if (!res.ok) throw new Error(`Request failed (${res.status})`);
+                const a = await res.json();
+ 
+                const orbit = a.orbital_data || {};
+                const nextApproach = a.close_approach_data[0];
+ 
+                detailEl.innerHTML =
+                    '<strong style="color:#4a90e2;">' + a.name + '</strong><br>' +
+                    'Absolute Magnitude (H): ' + a.absolute_magnitude_h + '<br>' +
+                    'Orbital Period: ' + (orbit.orbital_period ? parseFloat(orbit.orbital_period).toFixed(1) + ' days' : 'N/A') + '<br>' +
+                    'Orbit Class: ' + (orbit.orbit_class?.orbit_class_type || 'N/A') + '<br>' +
+                    'Potentially Hazardous: ' + (a.is_potentially_hazardous_asteroid ? 'Yes ⚠️' : 'No') +
+                    (nextApproach ? '<br>Next Close Approach: ' + nextApproach.close_approach_date + ' (relative to ' + nextApproach.orbiting_body + ')' : '');
+            } catch (err) {
+                detailEl.innerHTML = '<span style="color:#ff6b6b;">Could not load details (' + err.message + ')</span>';
+            }
+        }
+ 
+        // ---- DONKI: Space Weather (solar flares, last 7 days) ----
+        async function loadDonki() {
+            const loadingEl = document.getElementById('donkiLoading');
+            const listEl = document.getElementById('donkiList');
+            const errorEl = document.getElementById('donkiError');
+ 
+            const endDate = new Date();
+            const startDate = new Date();
+            startDate.setDate(endDate.getDate() - 7);
+            const fmt = (d) => d.toISOString().split('T')[0];
+ 
+            try {
+                const res = await fetch(`https://api.nasa.gov/DONKI/FLR?startDate=${fmt(startDate)}&endDate=${fmt(endDate)}&api_key=${NASA_API_KEY}`);
+                if (!res.ok) throw new Error(`Request failed (${res.status})`);
+                const flares = await res.json();
+ 
+                listEl.innerHTML = '';
+                if (!flares || flares.length === 0) {
+                    listEl.innerHTML = '<p style="font-size:12px; color:#aaa;">No solar flares recorded in the last 7 days.</p>';
+                } else {
+                    flares.slice(-8).reverse().forEach((f) => {
+                        const item = document.createElement('div');
+                        item.style.cssText = 'padding:10px; margin-bottom:8px; background:rgba(255,255,255,0.06); border-radius:8px; border-left:3px solid #FFAA00;cursor:pointer';
+                        item.innerHTML =
+                            '<div style="font-weight:bold; font-size:13px;">Class ' + (f.classType || 'Unknown') + ' Flare</div>' +
+                            '<div style="font-size:11px; color:#aaa; margin-top:4px;">Peak: ' + (f.peakTime ? f.peakTime.replace('T', ' ').replace('Z', '') : 'N/A') + ' UTC • Source: ' + (f.sourceLocation || 'N/A') + '</div>';
+                            item.addEventListener('click', () => showDonkiDetail(f));
+                        listEl.appendChild(item);
+                    });
+                }
+ 
+                loadingEl.style.display = 'none';
+                listEl.style.display = 'block';
+            } catch (err) {
+                loadingEl.style.display = 'none';
+                errorEl.style.display = 'block';
+                errorEl.textContent = 'Could not load solar activity data (' + err.message + ')';
+            }
+        }
+ 
+        // ---- EONET: Earth Observatory Natural Event Tracker ----
+        // Note: EONET is fully open data — no api_key needed, unlike the api.nasa.gov endpoints above.
+        async function loadEonet() {
+            const loadingEl = document.getElementById('eonetLoading');
+            const listEl = document.getElementById('eonetList');
+            const errorEl = document.getElementById('eonetError');
+ 
+            try {
+                const res = await fetch('https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=8');
+                if (!res.ok) throw new Error(`Request failed (${res.status})`);
+                const data = await res.json();
+                const events = data.events || [];
+ 
+                listEl.innerHTML = '';
+                if (events.length === 0) {
+                    listEl.innerHTML = '<p style="font-size:12px; color:#aaa;">No active events found.</p>';
+                } else {
+                    events.forEach((e) => {
+                        const category = e.categories && e.categories[0] ? e.categories[0].title : 'Event';
+                        const latestGeo = e.geometry && e.geometry[e.geometry.length - 1];
+                        const date = latestGeo ? latestGeo.date.split('T')[0] : 'N/A';
+ 
+                        const item = document.createElement('div');
+                        item.style.cssText = 'padding:10px; margin-bottom:8px; background:rgba(255,255,255,0.06); border-radius:8px; border-left:3px solid #6B93D6;cursor:pointer';
+                        item.innerHTML =
+                            '<div style="font-weight:bold; font-size:13px;">' + e.title + '</div>' +
+                            '<div style="font-size:11px; color:#aaa; margin-top:4px;">' + category + ' • Last updated: ' + date + '</div>';
+                            item.addEventListener('click', () => showEonetDetail(e));
+                        listEl.appendChild(item);
+                    });
+                }
+ 
+                loadingEl.style.display = 'none';
+                listEl.style.display = 'block';
+            } catch (err) {
+                loadingEl.style.display = 'none';
+                errorEl.style.display = 'block';
+                errorEl.textContent = 'Could not load Earth event data (' + err.message + ')';
+            }
+        }
+      function showDonkiDetail(f) {
+            const detailEl = document.getElementById('donkiDetail');
+            const fmtTime = (t) => t ? t.replace('T', ' ').replace('Z', '') + ' UTC' : 'N/A';
+
+            detailEl.style.display = 'block';
+            detailEl.innerHTML =
+                '<strong style="color:#4a90e2;">Class ' + (f.classType || 'Unknown') + ' Flare</strong><br>' +
+                'Begin: ' + fmtTime(f.beginTime) + '<br>' +
+                'Peak: ' + fmtTime(f.peakTime) + '<br>' +
+                'End: ' + fmtTime(f.endTime) + '<br>' +
+                'Source Region: ' + (f.sourceLocation || 'N/A') + (f.activeRegionNum ? ' (AR ' + f.activeRegionNum + ')' : '') +
+                (f.note ? '<br>Note: ' + f.note : '') +
+                (f.linkedEvents && f.linkedEvents.length ? '<br>Linked Events: ' + f.linkedEvents.length : '');
+        }
+
+        function showEonetDetail(e) {
+            const detailEl = document.getElementById('eonetDetail');
+            const categories = (e.categories || []).map((c) => c.title).join(', ');
+            const sourceNames = (e.sources || []).map((s) => s.id).join(', ');
+
+            detailEl.style.display = 'block';
+            detailEl.innerHTML =
+                '<strong style="color:#4a90e2;">' + e.title + '</strong><br>' +
+                'Categories: ' + (categories || 'N/A') + '<br>' +
+                'Status: ' + (e.closed ? 'Closed' : 'Open') +
+                (sourceNames ? '<br>Data Source(s): ' + sourceNames : '');
+        }
+
+        function focusOnPlanet(planet) {
+        function focusOnPlanet(planet) {
+            if (planet === sun) {
+                const targetDistance = 8;
+                animateCameraTo(0, 5, targetDistance, 0, 0, 0);
+            } else {
+                const planetInfo = planetData.find(data => data.planet === planet);
+                if (planetInfo) {
+                    const focusDistance = Math.max(planetInfo.size * 8, 3);
+                    const planetPos = planet.position;
+                    
+                    animateCameraTo(
+                        planetPos.x + focusDistance,
+                        planetPos.y + focusDistance * 0.5,
+                        planetPos.z + focusDistance,
+                        planetPos.x,
+                        planetPos.y,
+                        planetPos.z
+                    );
+                }
+            }
+        }
+    }
+// Theme Setup
+let isDarkTheme = true; // start with dark theme
+const darkBackground = 0x000008;
+const lightBackground = 0xf0f0f0; // light grayish bg for light theme
+
+let ambientLight, directionalLight;
+const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+// Add Lights in init() or setup function
+ambientLight = new THREE.AmbientLight(0x404040, 1); // soft light
+scene.add(ambientLight);
+
+directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+directionalLight.position.set(5, 10, 7.5);
+scene.add(directionalLight);
+
+// Theme Toggle Function
+function toggleTheme() {
+    isDarkTheme = !isDarkTheme;
+
+    if (isDarkTheme) {
+        // Dark Theme Settings
+        scene.background.setHex(darkBackground);
+
+        ambientLight.color.setHex(0x404040);
+        ambientLight.intensity = 1;
+
+        directionalLight.color.setHex(0xffffff);
+        directionalLight.intensity = 1;
+
+        document.body.style.backgroundColor = '#000008';
+        document.body.style.color = '#ffffff';
+
+        themeToggleBtn.textContent = '☀️';
+    } else {
+        // Light Theme Settings
+        scene.background.setHex(lightBackground);
+
+        ambientLight.color.setHex(0x888888);
+        ambientLight.intensity = 0.6;
+
+        directionalLight.color.setHex(0x222222);
+        directionalLight.intensity = 0.5;
+
+        document.body.style.backgroundColor = '#eeeeee';
+        document.body.style.color = '#000000';
+
+        themeToggleBtn.textContent = '🌙';
+    }
+}
+
+// Button Click Event
+themeToggleBtn.addEventListener('click', toggleTheme);
+
+        function animateCameraTo(x, y, z, lookAtX, lookAtY, lookAtZ) {
+            const startPos = camera.position.clone();
+            const endPos = new THREE.Vector3(x, y, z);
+            const startTime = Date.now();
+            const duration = 2000;
+
+            function updateCamera() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const easeProgress = 1 - Math.pow(1 - progress, 3);
+                
+                camera.position.lerpVectors(startPos, endPos, easeProgress);
+                camera.lookAt(lookAtX, lookAtY, lookAtZ);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(updateCamera);
+                }
+            }
+            
+            updateCamera();
+        }
+
+        function setupControls() {
+            const speedSlider = document.getElementById('speedSlider');
+            const speedValue = document.getElementById('speedValue');
+            const playPauseBtn = document.getElementById('playPause');
+            const resetBtn = document.getElementById('resetView');
+            const orbitsBtn = document.getElementById('toggleOrbits');
+            const labelsBtn = document.getElementById('toggleLabels');
+            const zoomSlider = document.getElementById('zoomSlider');
+
+            speedSlider.addEventListener('input', (e) => {
+                animationSpeed = parseFloat(e.target.value);
+                speedValue.textContent = animationSpeed.toFixed(1) + 'x';
+            });
+
+            playPauseBtn.addEventListener('click', () => {
+                isAnimating = !isAnimating;
+                playPauseBtn.textContent = isAnimating ? 'Pause' : 'Play';
+            });
+
+            resetBtn.addEventListener('click', resetView);
+
+            orbitsBtn.addEventListener('click', () => {
+                showOrbits = !showOrbits;
+                orbitsBtn.textContent = showOrbits ? 'Hide Orbits' : 'Show Orbits';
+                orbitLines.forEach(line => line.visible = showOrbits);
+            });
+
+            labelsBtn.addEventListener('click', () => {
+                showLabels = !showLabels;
+                labelsBtn.textContent = showLabels ? 'Hide Labels' : 'Show Labels';
+                planetLabels.forEach(label => label.visible = showLabels);
+            });
+
+            zoomSlider.addEventListener('input', (e) => {
+                cameraDistance = parseFloat(e.target.value);
+            });
+        }
+
+        function addMouseControls() {
+            let isDragging = false;
+            let previousMousePosition = { x: 0, y: 0 };
+            const canvas = renderer.domElement;
+            canvas.style.touchAction = 'none';
+            canvas.style.userSelect = 'none';
+
+            canvas.addEventListener('mousedown', (e) => {
+                isDragging = true;
+                previousMousePosition = { x: e.clientX, y: e.clientY };
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging) {
+                    const deltaMove = {
+                        x: e.clientX - previousMousePosition.x,
+                        y: e.clientY - previousMousePosition.y
+                    };
+
+                    mouseX += deltaMove.x * 0.005;
+                    mouseY += deltaMove.y * 0.005;
+                    mouseY = Math.max(-Math.PI/2, Math.min(Math.PI/2, mouseY));
+
+                    previousMousePosition = { x: e.clientX, y: e.clientY };
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                isDragging = false;
+            });
+
+            canvas.addEventListener('wheel', (e) => {
+                cameraDistance += e.deltaY * 0.01;
+                cameraDistance = Math.max(15, Math.min(100, cameraDistance));
+                document.getElementById('zoomSlider').value = cameraDistance;
+            });
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+             const deltaTime = clock.getDelta(); 
+
+            if (isAnimating) {
+                if (sun) {
+                    sun.rotation.y += 0.005 * animationSpeed;
+                }
+
+                planetData.forEach((data) => {
+                       const angularVelocity = (2 * Math.PI) / data.orbitPeriod;
+                       data.angle += angularVelocity * deltaTime * timeScale * animationSpeed;
+                    data.planet.position.x = Math.cos(data.angle) * data.distance;
+                    data.planet.position.z = Math.sin(data.angle) * data.distance;
+                    const rotationSpeed = (2 * Math.PI) / data.rotationPeriod;
+
+            data.planet.rotation.y += rotationSpeed * deltaTime * timeScale * animationSpeed;
+        
+        });
+
+            }
+
+            if (!selectedPlanet) {
+                const cameraX = Math.sin(mouseX) * cameraDistance;
+                const cameraZ = Math.cos(mouseX) * cameraDistance;
+                const cameraY = Math.sin(mouseY) * cameraDistance * 0.5 + 10;
+
+                camera.position.set(cameraX, cameraY, cameraZ);
+                camera.lookAt(0, 0, 0);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function resetView() {
+            mouseX = 0;
+            mouseY = 0;
+            cameraDistance = 35;
+            document.getElementById('zoomSlider').value = cameraDistance;
+            closePlanetDetail();
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (event) => {
+            switch(event.code) {
+                case 'Space':
+                    event.preventDefault();
+                    document.getElementById('playPause').click();
+                    break;
+                case 'KeyR':
+                    resetView();
+                    break;
+                case 'KeyO':
+                    document.getElementById('toggleOrbits').click();
+                    break;
+                case 'KeyL':
+                    document.getElementById('toggleLabels').click();
+                    break;
+                case 'Escape':
+                    closePlanetDetail();
+                    break;
+                case 'ArrowUp':
+                    event.preventDefault();
+                    animationSpeed = Math.min(animationSpeed + 0.2, 5);
+                    document.getElementById('speedSlider').value = animationSpeed;
+                    document.getElementById('speedValue').textContent = animationSpeed.toFixed(1) + 'x';
+                    break;
+                case 'ArrowDown':
+                    event.preventDefault();
+                    animationSpeed = Math.max(animationSpeed - 0.2, 0);
+                    document.getElementById('speedSlider').value = animationSpeed;
+                    document.getElementById('speedValue').textContent = animationSpeed.toFixed(1) + 'x';
+                    break;
+            }
+        });
+    </script>
+</body>
+</html>
