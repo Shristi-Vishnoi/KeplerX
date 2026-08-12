@@ -18,13 +18,13 @@ KeplerX lets you explore an accurately-scaled, animated solar system in the brow
 ### ⭐ Favorites
 - Star any planet from its detail panel to save it
 - Dedicated Favorites page lists everything you've saved, with a one-click jump back into the simulator focused on that planet
-![Favorites](screenshots\favorites.png)
+![favorites](screenshots/favorites.png)
 
 ### 🧠 Space Quiz
 - 10 randomized multiple-choice questions per playthrough, drawn from a 12-question bank covering real planet facts
 - Instant right/wrong feedback per answer
 - Tracks your best score and total attempts locally
-![Space Quiz](screenshots\spacequiz.png)
+![space Quiz](screenshots/spacequiz.png)
 
 ### 🛰️ NASA Live Data Panel
 Pulls real, current data from NASA's open APIs — no static/fake content:
@@ -40,24 +40,24 @@ Pulls real, current data from NASA's open APIs — no static/fake content:
 *Tracked asteroids for today — click any one for full orbital detail*
 
 | **DONKI** | Solar flares from the last 7 days — class, peak time, source region; click for full flare detail |
-![Solar Flares](screenshots\Solar-Activity.png)
+![Solar Flares](screenshots/Solar-Activity.png)
 
 | **EONET** | Active natural events on Earth right now (wildfires, storms, etc.) — click for category and data source |
-![Active Earth Events](screenshots\ActiveEarthEvents.png)
+![Active Earth Events](screenshots/ActiveEarthEvents.png)
 
 ### Account System
 - Sign up / log in (client-side, `localStorage`-based)
 - Stay logged in across visits — no repeated login prompts until you log out
 - Profile page showing account info and join date
-![Profile Page](screenshots\profile.png)
+![Profile Page](screenshots/profile.png)
 - Settings page for display preferences
 - Help/FAQ page
-![Help&FAQ Page](screenshots\Help&FAQS.png)
+![Help&FAQ Page](screenshots/Help&FAQS.png)
 
 ### Home Page
 - Animated, ever-shifting nebula and starfield background — colors and star positions continuously drift and pulse using pure CSS, never static or repeating identically
 - Live, scrolling space news feed (via the Spaceflight News API) with thumbnails, source, and date
-![Home Page](screenshots\homepage.png)
+![Home Page](screenshots/homepage.png)
 
 ---
 
